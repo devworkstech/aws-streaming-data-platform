@@ -1,12 +1,18 @@
 """Lambda-style Kinesis batch processor with partial batch failure response."""
 import base64
 import json
+
 from src.contracts import idempotency_key, validate
 
 
 def decode_record(record: dict) -> dict:
-    payload = base64.b64decode(record["kinesis"]["data"])
-    return json.loads(payload)
+    """Decode one Kinesis record and require a JSON object payload."""
+    encoded = record["kinesis"]["data"]
+    payload = base64.b64decode(encoded, validate=True)
+    decoded = json.loads(payload)
+    if not isinstance(decoded, dict):
+        raise ValueError("Kinesis payload must be a JSON object")
+    return decoded
 
 
 def process(event: dict) -> dict:
@@ -27,6 +33,6 @@ def handler(event, context=None):
     for item in event.get("Records", []):
         try:
             processed.append(process(decode_record(item)))
-        except (ValueError, KeyError, json.JSONDecodeError):
+        except (ValueError, KeyError, TypeError, AttributeError):
             failures.append({"itemIdentifier": item.get("eventID", "unknown")})
     return {"batchItemFailures": failures, "processed": processed}
