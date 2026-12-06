@@ -29,6 +29,7 @@ A Kafka/MSK deployment can use the same event contract and partition-key strateg
 - Python producer with a stable JSON event contract.
 - Kinesis partition-key strategy for multi-tenant financial workloads.
 - Lambda batch processing with per-record failure reporting.
+- Strict Base64 decoding and JSON-object validation so malformed records are isolated and returned as partial batch failures.
 - Idempotency keys derived from business fields.
 - Event-time parsing and validation rather than relying on processing time.
 - Terraform for Kinesis, S3 archive storage and IAM.
